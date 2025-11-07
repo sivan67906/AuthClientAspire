@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Nav
+@inject AuthApi AuthApi
+@inject AuthState AuthState
+
+<AuthorizeView Context="auth">
+    <Authorized Context="authState">
+        <a href="">Home</a>
+        <a href="profile">Profile</a>
+        <a href="addresses">Addresses</a>
+        <AuthorizeView Roles="Admin" Context="adminCtx">
+            <a href="admin/users">Admin</a>
+        </AuthorizeView>
+        <a href="#" @onclick="Logout">Logout</a>
+    </Authorized>
+    <NotAuthorized>
+        <a href="">Home</a>
+        <a href="login">Login</a>
+        <a href="register">Register</a>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private async Task Logout()
+    {
+        try { await AuthApi.RevokeAsync(); } catch { }
+        await AuthState.LogoutAsync();
+        Nav.NavigateTo("login");
+    }
+}

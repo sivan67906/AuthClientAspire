@@ -1,0 +1,55 @@
+@page "/addresses"
+@attribute [Authorize]
+@inject UserApi Api
+
+<h3>Addresses</h3>
+
+@if (items is null) { <p>Loading...</p> }
+else if (items.Count == 0) { <p>No addresses yet.</p> }
+else
+{
+    <ul>
+        @foreach (var a in items)
+        {
+            <li>
+                <b>@a.Line1</b>, @a.City, @a.State, @a.PostalCode, @a.Country
+                <button @onclick="() => Delete(a.Id)">Delete</button>
+            </li>
+        }
+    </ul>
+}
+
+<h4>Add new</h4>
+<EditForm Model="@newAddress" OnValidSubmit="Create">
+    <div><label>Line1</label><InputText @bind-Value="newAddress.Line1" /></div>
+    <div><label>Line2</label><InputText @bind-Value="newAddress.Line2" /></div>
+    <div><label>City</label><InputText @bind-Value="newAddress.City" /></div>
+    <div><label>State</label><InputText @bind-Value="newAddress.State" /></div>
+    <div><label>Postal</label><InputText @bind-Value="newAddress.PostalCode" /></div>
+    <div><label>Country</label><InputText @bind-Value="newAddress.Country" /></div>
+    <button type="submit">Add</button>
+</EditForm>
+
+@code {
+    private List<Models.AddressDto>? items;
+    private Models.AddressRequest newAddress = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var list = await Api.GetAddressesAsync();
+        items = list?.ToList() ?? new();
+    }
+
+    private async Task Create()
+    {
+        var id = await Api.CreateAddressAsync(newAddress);
+        items!.Insert(0, new Models.AddressDto(id, newAddress.Line1, newAddress.Line2 ?? "", newAddress.City, newAddress.State, newAddress.PostalCode, newAddress.Country));
+        newAddress = new();
+    }
+
+    private async Task Delete(Guid id)
+    {
+        await Api.DeleteAddressAsync(id);
+        items = items!.Where(x => x.Id != id).ToList();
+    }
+}

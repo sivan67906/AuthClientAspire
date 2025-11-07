@@ -1,0 +1,22 @@
+@page "/profile"
+@attribute [Authorize]
+@inject UserApi Api
+
+<h3>Profile</h3>
+@if (me is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p><b>Email:</b> @me.Email</p>
+    <p><b>Name:</b> @me.FirstName @me.LastName</p>
+}
+
+@code {
+    private Models.ProfileDto? me;
+    protected override async Task OnInitializedAsync()
+    {
+        me = await Api.GetMeAsync();
+    }
+}

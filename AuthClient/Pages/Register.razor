@@ -1,0 +1,28 @@
+@page "/register"
+@inject AuthApi AuthApi
+@inject NavigationManager Nav
+
+<h3>Register</h3>
+<EditForm Model="@model" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div><label>First Name</label><InputText @bind-Value="model.FirstName" /></div>
+    <div><label>Last Name</label><InputText @bind-Value="model.LastName" /></div>
+    <div><label>Email</label><InputText @bind-Value="model.Email" /></div>
+    <div><label>Password</label><InputText @bind-Value="model.Password" type="password" /></div>
+    <button type="submit">Create account</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(msg)) { <p>@msg</p> }
+
+@code {
+    private Models.RegisterRequest model = new();
+    private string? msg;
+
+    private async Task OnSubmit()
+    {
+        var resp = await AuthApi.RegisterAsync(model);
+        if (resp.IsSuccessStatusCode) { msg = "Registration successful. Please login."; }
+        else { msg = "Registration failed."; }
+    }
+}
